@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La Confianza — 85 Aniversario</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --negro:  #1A1A1A;
+      --blanco: #FFFFFF;
+      --crema:  #F5F0E8;
+      --gris:   #8C8C8C;
+      --tierra: #C4A882;
+      --oliva:  #5C6E4A;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--crema);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      font-family: 'Jost', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── Canvas background ── */
+    #particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Ticker ── */
+    .ticker-wrap {
+      width: 100%;
+      max-width: 680px;
+      overflow: hidden;
+      margin-bottom: 1.4rem;
+      z-index: 1;
+      opacity: 0;
+      animation: fade .6s ease .1s forwards;
+    }
+
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: ticker 22s linear infinite;
+    }
+
+    .ticker-track:hover { animation-play-state: paused; }
+
+    .ticker-item {
+      font-family: 'Jost', sans-serif;
+      font-weight: 500;
+      font-size: .75rem;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      color: var(--tierra);
+      padding: 0 2.5rem;
+      white-space: nowrap;
+    }
+
+    .ticker-sep {
+      color: var(--oliva);
+      opacity: 0.8;
+      padding: 0 .5rem;
+      font-weight: bold;
+    }
+
+    @keyframes ticker {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--blanco);
+      width: min(660px, 100%);
+      box-shadow:
+        0 2px 4px rgba(26,26,26,.04),
+        0 16px 48px rgba(26,26,26,.12);
+      overflow: hidden;
+      z-index: 1;
+      opacity: 0;
+      transform: scale(.92) translateY(20px);
+      animation: zoomIn 1s cubic-bezier(.22,.61,.36,1) .4s forwards;
+    }
+
+    @keyframes zoomIn {
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* ── Top band ── */
+    .band {
+      height: 5px;
+      background: linear-gradient(90deg, var(--tierra), var(--oliva), var(--tierra));
+      background-size: 200% 100%;
+      animation: bandShift 6s ease infinite;
+    }
+    @keyframes bandShift {
+      0%,100% { background-position: 0% 50%; }
+      50%      { background-position: 100% 50%; }
+    }
+
+    /* ── Header ── */
+    .header {
+      padding: 3rem 3.5rem 2rem;
+      border-bottom: 1px solid #F0EBE2;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .year-label {
+      font-family: 'Jost', sans-serif;
+      font-weight: 200;
+      font-size: .68rem;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+      color: var(--tierra);
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      opacity: 0;
+      animation: slideUp .7s ease 1s forwards;
+    }
+    .year-label::before, .year-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--tierra);
+      opacity: .35;
+    }
+
+    .title {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      font-size: clamp(1.9rem, 5.5vw, 2.9rem);
+      line-height: 1.15;
+      color: var(--negro);
+      opacity: 0;
+      animation: slideUp .7s ease 1.2s forwards;
+    }
+    .title em {
+      font-style: italic;
+      color: var(--oliva);
+    }
+
+    /* ── Big decorative number ── */
+    .big-number {
+      position: absolute;
+      top: 1rem;
+      right: 2.5rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      font-size: 7.5rem;
+      line-height: 1;
+      color: var(--crema);
+      user-select: none;
+      pointer-events: none;
+      opacity: 0;
+      animation: fadeScale .8s ease .6s forwards;
+    }
+    @keyframes fadeScale {
+      from { opacity: 0; transform: scale(.85); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    /* ── Body ── */
+    .body { padding: 2.5rem 3.5rem 2.8rem; }
+
+    .message {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.175rem;
+      font-weight: 400;
+      line-height: 1.9;
+      color: var(--negro);
+      opacity: 0;
+      animation: slideUp .8s ease 1.5s forwards;
+    }
+    .message p + p { margin-top: 1.2em; }
+    .message .highlight {
+      color: var(--oliva);
+      font-style: italic;
+    }
+
+    /* ── Info pills ── */
+    .info-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .6rem;
+      margin-top: 1.8rem;
+      opacity: 0;
+      animation: slideUp .7s ease 1.75s forwards;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      background: var(--crema);
+      border: 1px solid rgba(196,168,130,.3);
+      border-radius: 2rem;
+      padding: .3rem .85rem;
+      font-family: 'Jost', sans-serif;
+      font-size: .67rem;
+      font-weight: 300;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--negro);
+    }
+    .pill-icon { font-size: .8rem; }
+
+    /* ── Divider ── */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 2.2rem 0;
+      opacity: 0;
+      animation: fade .7s ease 1.9s forwards;
+    }
+    .divider span {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--tierra);
+      display: inline-block;
+      animation: pulse 2.5s ease infinite 2.5s;
+    }
+    @keyframes pulse {
+      0%,100% { transform: scale(1); opacity: 1; }
+      50%      { transform: scale(1.5); opacity: .6; }
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--tierra), transparent);
+      opacity: .4;
+    }
+
+    /* ── Signature ── */
+    .signature-block {
+      opacity: 0;
+      animation: slideUp .7s ease 2.1s forwards;
+    }
+    .signature-pre {
+      font-family: 'Jost', sans-serif;
+      font-weight: 200;
+      font-size: .72rem;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: var(--gris);
+      margin-bottom: .5rem;
+    }
+    .signature-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.6rem;
+      font-style: italic;
+      font-weight: 300;
+      color: var(--negro);
+    }
+
+    /* ── Store locations strip ── */
+    .locations-strip {
+      background: #F8F4EE;
+      border-top: 1px solid #F0EBE2;
+      padding: 1.2rem 3.5rem;
+      opacity: 0;
+      animation: fade .7s ease 2.2s forwards;
+    }
+    .locations-label {
+      font-family: 'Jost', sans-serif;
+      font-weight: 200;
+      font-size: .6rem;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--gris);
+      margin-bottom: .65rem;
+    }
+    .locations-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem .8rem;
+    }
+    .location-tag {
+      font-family: 'Jost', sans-serif;
+      font-size: .7rem;
+      font-weight: 300;
+      color: var(--oliva);
+      display: flex;
+      align-items: center;
+      gap: .3rem;
+    }
+    .location-tag::before {
+      content: '📍';
+      font-size: .65rem;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      background: var(--negro);
+      padding: 1.1rem 3.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      opacity: 0;
+      animation: fade .7s ease 2.3s forwards;
+    }
+    .footer-brand {
+      font-family: 'Jost', sans-serif;
+      font-weight: 200;
+      font-size: .65rem;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.45);
+    }
+    .footer-link {
+      font-family: 'Jost', sans-serif;
+      font-weight: 200;
+      font-size: .62rem;
+      letter-spacing: .15em;
+      color: rgba(196,168,130,.6);
+      text-decoration: none;
+      transition: color .2s;
+    }
+    .footer-link:hover { color: var(--tierra); }
+    .footer-dots { display: flex; gap: .45rem; }
+    .footer-dots span { width: 5px; height: 5px; border-radius: 50%; }
+    .dot-tierra { background: var(--tierra); }
+    .dot-oliva  { background: var(--oliva); opacity: .7; }
+    .dot-gris   { background: var(--gris);  opacity: .5; }
+
+    /* ── Shared animations ── */
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fade {
+      to { opacity: 1; }
+    }
+
+    /* ── Print ── */
+    @media print {
+      body { background: white; padding: 0; }
+      #particles { display: none; }
+      .card, * { animation: none !important; opacity: 1 !important; transform: none !important; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="particles"></canvas>
+
+  <!-- Ticker -->
+  <div class="ticker-wrap">
+    <div class="ticker-track" id="ticker"></div>
+  </div>
+
+  <!-- Card -->
+  <div class="card">
+    <div class="band"></div>
+
+    <div class="header">
+      <div class="big-number">85</div>
+      <div class="year-label">1941 &mdash; 2026</div>
+      <h1 class="title">
+        ¡Feliz 85 Aniversario,<br/>
+        <em>La Confianza!</em> 🎂🌸
+      </h1>
+    </div>
+
+    <div class="body">
+      <div class="message">
+        <p>
+          85 años de historia 📰, de raíces en <span class="highlight">Grecia, Alajuela</span>,
+          de confiar en la gente 🤝 y de reinventarse con cada generación.
+          De Don Vicente Bolaños —el banco del pueblo— ganándose la confianza
+          de sus vecinos 🏘️, hasta Laura y Bernardo llevando esa misma esencia
+          con todo el corazón. 🍃
+        </p>
+        <p>
+          De abarrotes a telas, de telas a moda 👗, de Grecia al Gran Área
+          Metropolitana. De una tienda a <span class="highlight">Plaza Lincoln y Curridabat</span>,
+          sumando cafetería, marca propia <em>On Cue</em> y hasta cariño para
+          las mascotas. 🐾 Que sigan cosiendo 🪡 historias, vistiendo comunidades
+          y celebrando muchos queques más. 🧁✨
+        </p>
+        <p>
+          Mis mejores deseos a una empresa que aprecio. 🤎
+        </p>
+      </div>
+
+      <!-- Info pills -->
+      <div class="info-row">
+        <span class="pill"><span class="pill-icon">🇨🇷</span> Grecia, Alajuela</span>
+        <span class="pill"><span class="pill-icon">👔</span> Moda & estilo</span>
+        <span class="pill"><span class="pill-icon">🏡</span> 3ª generación familiar</span>
+        <span class="pill"><span class="pill-icon">✂️</span> Marca On Cue</span>
+        <span class="pill"><span class="pill-icon">☕</span> Cafetería en Grecia</span>
+      </div>
+
+      <div class="divider"><span></span></div>
+
+      <div class="signature-block">
+        <div class="signature-pre">Con admiración</div>
+        <div class="signature-name">Cristian.</div>
+      </div>
+    </div>
+
+    <!-- Store locations -->
+    <div class="locations-strip">
+      <div class="locations-label">Tiendas & presencia</div>
+      <div class="locations-list">
+        <span class="location-tag">Grecia (tienda histórica)</span>
+        <span class="location-tag">Curridabat</span>
+        <span class="location-tag">Plaza Lincoln</span>
+        <span class="location-tag">laconfianza.com</span>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span class="footer-brand">La Confianza &nbsp;·&nbsp; 85 años</span>
+      <a href="https://laconfianza.com" class="footer-link" target="_blank">laconfianza.com</a>
+      <div class="footer-dots">
+        <span class="dot-tierra"></span>
+        <span class="dot-oliva"></span>
+        <span class="dot-gris"></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ── TICKER ── */
+    const tickerPhrase = 'Felicidades La Confianza';
+    const sep = ' ✦ ';
+    const track = document.getElementById('ticker');
+    const repeat = 14;
+    let html = '';
+    for (let i = 0; i < repeat; i++) {
+      html += `<span class="ticker-item">${tickerPhrase}<span class="ticker-sep">${sep}</span></span>`;
+    }
+    track.innerHTML = html + html;
+
+    /* ── PARTICLES ── */
+    const canvas = document.getElementById('particles');
+    const ctx    = canvas.getContext('2d');
+
+    const COLORS = ['#C4A882', '#5C6E4A', '#8C8C8C', '#B38E5D'];
+
+    let W, H, particles = [];
+
+    function resize() {
+      W = canvas.width  = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    class Particle {
+      constructor() { this.reset(true); }
+      reset(init) {
+        this.x     = Math.random() * W;
+        this.y     = init ? Math.random() * H : (Math.random() > 0.5 ? H + 10 : -10);
+        this.r     = Math.random() * 2.5 + 0.8;
+        this.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+        this.alpha = Math.random() * 0.4 + 0.15;
+        this.vy    = (Math.random() - 0.5) * 0.4;
+        this.vx    = (Math.random() - 0.5) * 0.4;
+        this.life  = 0;
+        this.maxLife = Math.random() * 600 + 400;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.life++;
+        if (this.x < -20 || this.x > W + 20 || this.y < -20 || this.y > H + 20 || this.life > this.maxLife) {
+          this.reset(false);
+          this.y = Math.random() * H;
+          this.x = Math.random() > 0.5 ? -5 : W + 5;
+        }
+      }
+      draw() {
+        ctx.save();
+        ctx.globalAlpha = this.alpha;
+        ctx.fillStyle   = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    const COUNT = 80;
+    for (let i = 0; i < COUNT; i++) particles.push(new Particle());
+
+    function loop() {
+      ctx.clearRect(0, 0, W, H);
+      particles.forEach(p => { p.update(); p.draw(); });
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>
